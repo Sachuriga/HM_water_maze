@@ -1,3 +1,6 @@
+import argparse
+from pathlib import Path
+
 import numpy as np
 import pandas as pd
 import matplotlib.pyplot as plt
@@ -156,14 +159,20 @@ def analyze_tracking(filepath, spatial_bin_cm=2.0, speed_smooth_ms=400.0):
     return fig, results
 
 
-# ── Run on the provided file ────────────────────────────────────────────
+# ── Command line  ────────────────────────────────────────────
 if __name__ == "__main__":
-    fig, res = analyze_tracking(
-        "/Users/sachuriga/Downloads/test-track_wm_lesions.xlsx",
-        spatial_bin_cm=2.0,
-        speed_smooth_ms=400.0,
-    )
-    fig.savefig("/Users/sachuriga/Downloads/tracking_analysis.png", dpi=150, bbox_inches="tight")
+    parser = argparse.ArgumentParser(description="Plot trajectory, occupancy and speed from tracking data.")
+    parser.add_argument("input", type=Path, help="Excel file with time (s), X (cm) and Y (cm)")
+    parser.add_argument("-o", "--output", type=Path,
+                        help="output image (default: tracking_analysis.png next to the input)")
+    parser.add_argument("--bin-cm", type=float, default=2.0, help="spatial bin size in cm (default: 2)")
+    parser.add_argument("--smooth-ms", type=float, default=400.0, help="speed smoothing in ms (default: 400)")
+    args = parser.parse_args()
+
+    output = args.output or args.input.with_name("tracking_analysis.png")
+    fig, res = analyze_tracking(args.input, spatial_bin_cm=args.bin_cm, speed_smooth_ms=args.smooth_ms)
+    fig.savefig(output, dpi=150, bbox_inches="tight")
+    print(f"Saved {output}")
     print("Done. Speed range: {:.1f} – {:.1f} cm/s".format(
         np.nanmin(res["speed"]), np.nanmax(res["speed"])
     ))
