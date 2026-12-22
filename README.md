@@ -16,6 +16,16 @@ samples in a row are interpolated.
 
 ## Usage
 
+From the command line:
+
+```bash
+python tracking.py track.xlsx -o tracking_analysis.png --bin-cm 2 --smooth-ms 400
+```
+
+Without `-o`, the image is saved as `tracking_analysis.png` next to the input file.
+
+From Python:
+
 ```python
 from tracking import analyze_tracking
 
